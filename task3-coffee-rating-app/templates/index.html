@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Great Coffee Rating App</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #fffbeb, #fef3c7 45%, #fde68a 100%);
+      min-height: 100vh;
+      color: #292524;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #451a03 0%, #78350f 55%, #b45309 100%);
+      color: #fef3c7;
+      padding: 32px 20px 68px;
+    }
+
+    .hero-inner {
+      max-width: 840px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .hero p {
+      margin: 6px 0 0;
+      color: #fde68a;
+      font-size: 0.96rem;
+    }
+
+    .summary-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(253, 230, 138, 0.28);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #fffbeb;
+    }
+
+    .container {
+      max-width: 840px;
+      margin: -42px auto 48px;
+      padding: 0 16px;
+    }
+
+    .coffee-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .coffee-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px 20px;
+      border: 2px solid #f5e6d3;
+      box-shadow: 0 8px 24px rgba(69, 26, 3, 0.08);
+      transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .coffee-card.leader {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border-color: #f59e0b;
+      box-shadow: 0 12px 30px rgba(217, 119, 6, 0.22);
+    }
+
+    .card-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .card-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rank-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #f5f5f4;
+      color: #57534e;
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .leader .rank-badge {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+    }
+
+    .coffee-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .coffee-name {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #1c1917;
+    }
+
+    .leader-tag {
+      background: #d97706;
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .rating-summary {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #b45309;
+      background: rgba(245, 158, 11, 0.14);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .coffee-origin {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #92400e;
+      margin-top: 3px;
+    }
+
+    .coffee-notes {
+      font-size: 0.88rem;
+      color: #57534e;
+      margin: 4px 0 8px;
+    }
+
+    .bar-track {
+      height: 7px;
+      background: #f3f4f6;
+      border-radius: 999px;
+      overflow: hidden;
+      max-width: 340px;
+    }
+
+    .leader .bar-track {
+      background: rgba(217, 119, 6, 0.18);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b45309, #f59e0b);
+      transition: width 0.25s ease;
+    }
+
+    .card-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .vote-stat {
+      text-align: right;
+      min-width: 64px;
+    }
+
+    .vote-count {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #451a03;
+      line-height: 1.1;
+    }
+
+    .vote-label {
+      font-size: 0.72rem;
+      color: #78716c;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .vote-btn {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s, box-shadow 0.15s;
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.28);
+    }
+
+    .vote-btn:active { transform: scale(0.95); }
+
+    .review-toggle-btn {
+      background: #fef3c7;
+      color: #78350f;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .review-toggle-btn:hover { background: #fde68a; }
+
+    /* Expandable Reviews Panel */
+    .reviews-panel {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(120, 53, 15, 0.12);
+    }
+
+    .review-form {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #f5e6d3;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .form-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .star-picker {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: #d6d3d1;
+      padding: 0 2px;
+      line-height: 1;
+      transition: transform 0.1s;
+    }
+
+    .star-btn.active { color: #f59e0b; }
+    .star-btn:hover { transform: scale(1.15); }
+
+    .author-input,
+    .comment-input {
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 8px 11px;
+      border: 1px solid #d6d3d1;
+      border-radius: 8px;
+      outline: none;
+      background: white;
+    }
+
+    .author-input:focus,
+    .comment-input:focus { border-color: #d97706; }
+
+    .comment-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .comment-input { flex: 1; }
+
+    .submit-review-btn {
+      background: #451a03;
+      color: #fffbeb;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .submit-review-btn:hover { background: #78350f; }
+
+    .reviews-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .review-item {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(120, 53, 15, 0.08);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .review-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 0.8rem;
+    }
+
+    .review-author {
+      font-weight: 700;
+      color: #451a03;
+    }
+
+    .review-stars {
+      color: #d97706;
+      letter-spacing: 1px;
+    }
+
+    .review-time {
+      color: #78716c;
+      font-size: 0.74rem;
+    }
+
+    .review-text {
+      font-size: 0.88rem;
+      color: #44403c;
+      white-space: pre-wrap;
+    }
+
+    .no-reviews {
+      font-size: 0.84rem;
+      color: #78716c;
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    @media (max-width: 640px) {
+      .card-main {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .card-right {
+        justify-content: space-between;
+        border-top: 1px solid rgba(0, 0, 0, 0.06);
+        padding-top: 12px;
+      }
+      .vote-stat { text-align: left; }
+      .btn-stack { flex-direction: row; }
+      .comment-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <h1>The Great Coffee Rating</h1>
+        <p>Vote, rate with stars, and drop tasting notes — all saved in SQLite.</p>
+      </div>
+      <div class="summary-pills">
+        <div class="pill" id="total-votes">0 Total Votes</div>
+        <div class="pill" id="total-reviews">0 Reviews</div>
+        <div class="pill" id="leader-pill">Leader: —</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="coffee-list" id="coffee-list"></div>
+  </main>
+
+  <script>
+    const coffeeList = document.getElementById("coffee-list");
+    const totalVotesEl = document.getElementById("total-votes");
+    const totalReviewsEl = document.getElementById("total-reviews");
+    const leaderPillEl = document.getElementById("leader-pill");
+
+    let items = [];
+    const openPanels = new Set(); // Keeps review drawers open across re-renders
+
+    function sortItems() {
+      items.sort((a, b) => (b.votes - a.votes) || (a.id - b.id));
+    }
+
+    function formatIST(utcString) {
+      if (!utcString) return "";
+      const date = new Date(utcString.replace(" ", "T") + "Z");
+      return date.toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+      });
+    }
+
+    function renderStarsText(n) {
+      return "★".repeat(n) + "☆".repeat(5 - n);
+    }
+
+    function buildReviewsPanel(item) {
+      const panel = document.createElement("div");
+      panel.className = "reviews-panel";
+
+      // Review Form
+      const form = document.createElement("form");
+      form.className = "review-form";
+
+      const topRow = document.createElement("div");
+      topRow.className = "form-top-row";
+
+      let selectedRating = 5;
+      const starPicker = document.createElement("div");
+      starPicker.className = "star-picker";
+
+      const starButtons = [];
+      const updateStarUI = () => {
+        starButtons.forEach((btn, idx) => {
+          btn.classList.toggle("active", idx < selectedRating);
+        });
+      };
+
+      for (let s = 1; s <= 5; s++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "star-btn";
+        btn.textContent = "★";
+        btn.title = `${s} star${s > 1 ? "s" : ""}`;
+        btn.addEventListener("click", () => {
+          selectedRating = s;
+          updateStarUI();
+        });
+        starButtons.push(btn);
+        starPicker.appendChild(btn);
+      }
+      updateStarUI();
+
+      const authorInput = document.createElement("input");
+      authorInput.type = "text";
+      authorInput.className = "author-input";
+      authorInput.placeholder = "Your name (optional)";
+
+      topRow.append(starPicker, authorInput);
+
+      const commentRow = document.createElement("div");
+      commentRow.className = "comment-row";
+
+      const commentInput = document.createElement("input");
+      commentInput.type = "text";
+      commentInput.className = "comment-input";
+      commentInput.placeholder = `Add a comment about ${item.name}...`;
+      commentInput.required = true;
+
+      const submitBtn = document.createElement("button");
+      submitBtn.type = "submit";
+      submitBtn.className = "submit-review-btn";
+      submitBtn.textContent = "Post Review";
+
+      commentRow.append(commentInput, submitBtn);
+      form.append(topRow, commentRow);
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const comment = commentInput.value.trim();
+        if (!comment) return;
+
+        const res = await fetch(`/items/${item.id}/reviews`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            author: authorInput.value.trim(),
+            rating: selectedRating,
+            comment
+          })
+        });
+
+        if (res.ok) {
+          const updated = await res.json();
+          const idx = items.findIndex(i => i.id === updated.id);
+          if (idx !== -1) items[idx] = updated;
+          render();
+        }
+      });
+
+      panel.appendChild(form);
+
+      // Existing Reviews List
+      const list = document.createElement("div");
+      list.className = "reviews-list";
+
+      if (!item.reviews || item.reviews.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "no-reviews";
+        empty.textContent = "No reviews yet. Be the first to rate this brew!";
+        list.appendChild(empty);
+      } else {
+        item.reviews.forEach(rev => {
+          const row = document.createElement("div");
+          row.className = "review-item";
+
+          const head = document.createElement("div");
+          head.className = "review-head";
+
+          const leftMeta = document.createElement("div");
+          const authorEl = document.createElement("span");
+          authorEl.className = "review-author";
+          authorEl.textContent = rev.author + " ";
+
+          const starsEl = document.createElement("span");
+          starsEl.className = "review-stars";
+          starsEl.textContent = renderStarsText(rev.rating);
+
+          leftMeta.append(authorEl, starsEl);
+
+          const timeEl = document.createElement("span");
+          timeEl.className = "review-time";
+          timeEl.textContent = formatIST(rev.created_at);
+
+          head.append(leftMeta, timeEl);
+
+          const textEl = document.createElement("div");
+          textEl.className = "review-text";
+          textEl.textContent = rev.comment;
+
+          row.append(head, textEl);
+          list.appendChild(row);
+        });
+      }
+
+      panel.appendChild(list);
+      return panel;
+    }
+
+    function render() {
+      sortItems();
+
+      const totalVotes = items.reduce((sum, item) => sum + item.votes, 0);
+      const totalReviews = items.reduce((sum, item) => sum + (item.review_count || 0), 0);
+      const maxVotes = items.length ? items[0].votes : 0;
+
+      totalVotesEl.textContent = `${totalVotes} ${totalVotes === 1 ? "Vote" : "Votes"}`;
+      totalReviewsEl.textContent = `${totalReviews} ${totalReviews === 1 ? "Review" : "Reviews"}`;
+      leaderPillEl.textContent = maxVotes > 0 ? `Leader: ${items[0].name}` : "Leader: None yet";
+
+      coffeeList.innerHTML = "";
+
+      items.forEach((item, index) => {
+        const isLeader = maxVotes > 0 && item.votes === maxVotes;
+        const pct = totalVotes > 0 ? Math.round((item.votes / totalVotes) * 100) : 0;
+
+        const card = document.createElement("div");
+        card.className = `coffee-card ${isLeader ? "leader" : ""}`;
+
+        const main = document.createElement("div");
+        main.className = "card-main";
+
+        const left = document.createElement("div");
+        left.className = "card-left";
+
+        const rank = document.createElement("div");
+        rank.className = "rank-badge";
+        rank.textContent = `#${index + 1}`;
+
+        const info = document.createElement("div");
+        info.className = "coffee-info";
+
+        const titleRow = document.createElement("div");
+        titleRow.className = "title-row";
+
+        const nameEl = document.createElement("h2");
+        nameEl.className = "coffee-name";
+        nameEl.textContent = item.name;
+        titleRow.appendChild(nameEl);
+
+        if (isLeader) {
+          const tag = document.createElement("span");
+          tag.className = "leader-tag";
+          tag.textContent = "Leader";
+          titleRow.appendChild(tag);
+        }
+
+        const ratingBadge = document.createElement("span");
+        ratingBadge.className = "rating-summary";
+        ratingBadge.textContent = item.review_count > 0
+          ? `★ ${item.avg_rating} (${item.review_count})`
+          : "★ No ratings yet";
+        titleRow.appendChild(ratingBadge);
+
+        const originEl = document.createElement("div");
+        originEl.className = "coffee-origin";
+        originEl.textContent = item.origin;
+
+        const notesEl = document.createElement("div");
+        notesEl.className = "coffee-notes";
+        notesEl.textContent = item.notes;
+
+        const track = document.createElement("div");
+        track.className = "bar-track";
+        const fill = document.createElement("div");
+        fill.className = "bar-fill";
+        fill.style.width = `${pct}%`;
+        track.appendChild(fill);
+
+        info.append(titleRow, originEl, notesEl, track);
+        left.append(rank, info);
+
+        const right = document.createElement("div");
+        right.className = "card-right";
+
+        const stat = document.createElement("div");
+        stat.className = "vote-stat";
+
+        const countEl = document.createElement("div");
+        countEl.className = "vote-count";
+        countEl.textContent = item.votes;
+
+        const labelEl = document.createElement("div");
+        labelEl.className = "vote-label";
+        labelEl.textContent = `${pct}% share`;
+
+        stat.append(countEl, labelEl);
+
+        const btnStack = document.createElement("div");
+        btnStack.className = "btn-stack";
+
+        const voteBtn = document.createElement("button");
+        voteBtn.className = "vote-btn";
+        voteBtn.textContent = "+1 Vote";
+        voteBtn.addEventListener("click", () => castVote(item.id));
+
+        const isOpen = openPanels.has(item.id);
+        const toggleBtn = document.createElement("button");
+        toggleBtn.className = "review-toggle-btn";
+        toggleBtn.textContent = isOpen
+          ? "Hide Reviews"
+          : `Reviews (${item.review_count || 0})`;
+        toggleBtn.addEventListener("click", () => {
+          if (openPanels.has(item.id)) openPanels.delete(item.id);
+          else openPanels.add(item.id);
+          render();
+        });
+
+        btnStack.append(voteBtn, toggleBtn);
+        right.append(stat, btnStack);
+        main.append(left, right);
+        card.appendChild(main);
+
+        if (isOpen) {
+          card.appendChild(buildReviewsPanel(item));
+        }
+
+        coffeeList.appendChild(card);
+      });
+    }
+
+    async function loadItems() {
+      const res = await fetch("/items");
+      if (res.ok) {
+        items = await res.json();
+        render();
+      }
+    }
+
+    async function castVote(id) {
+      const res = await fetch(`/items/${id}/vote`, { method: "POST" });
+      if (!res.ok) return;
+
+      const updated = await res.json();
+      const target = items.find(i => i.id === updated.id);
+      if (target && updated.votes >= target.votes) {
+        target.votes = updated.votes;
+      }
+      render();
+    }
+
+    loadItems();
+  </script>
+</body>
+</html>
