@@ -7,7 +7,7 @@ A collection of 5 full-stack web applications built with **Python (Flask)**, **S
 | Task ID | Project | Core Focus | Status |
 | :--- | :--- | :--- | :--- |
 | **Task 1** | [Quick Note Application](./task1-quick-note-app) | Single-page request-response flow & basic database storage | Completed |
-| **Task 2** | [User Profile Card Generator](./task2-profile-card-generator) | Handling `POST` requests & passing data between backend and UI | Upcoming |
+| **Task 2** | [User Profile Card Generator](./task2-profile-card-generator) | Handling `POST` requests & passing data between backend and UI | Completed |
 | **Task 3** | [Coffee Rating Application](./task3-coffee-rating-app) | Database updates (`UPDATE`) & backend voting logic | Upcoming |
 | **Task 4** | [Quote Generator with History](./task4-quote-generator) | External API integration & saving fetched data to a database | Upcoming |
 | **Task 5** | [Team Availability Tracker](./task5-team-availability-tracker) | Conditional rendering & boolean state synchronization | Upcoming |
