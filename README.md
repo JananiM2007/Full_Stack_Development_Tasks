@@ -42,7 +42,7 @@ fullstack-tasks/
 
 1. Clone this repository:
    ```bash
-   git clone [https://github.com/JananiM2007/fullstack-tasks.git](https://github.com/JananiM2007/fullstack-tasks.git)
+   git clone [https://github.com/JananiM2007/Full_Stack_Development_Tasks.git](https://github.com/JananiM2007/Full_Stack_Development_Taskss.git)
    cd fullstack-tasks
    ```
 2. Navigate into the task folder you want to run (for example, Task 1):
