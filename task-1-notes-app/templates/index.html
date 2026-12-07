@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colourful Notes</title>
+  <style>
+    :root {
+      --bg: #f4f3ff;
+      --text: #1e1b4b;
+      --muted: #64748b;
+      --radius: 14px;
+      --shadow: 0 6px 20px rgba(30, 27, 75, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #eef2ff, #fdf2f8 45%, #fffbeb 100%);
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    /* Gradient Header */
+    .hero {
+      background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+      color: white;
+      padding: 28px 20px 64px;
+    }
+
+    .hero-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 1.9rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 4px 0 0;
+      opacity: 0.9;
+      font-size: 0.95rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 960px;
+      margin: -42px auto 48px;
+      padding: 0 16px;
+    }
+
+    /* Composer Card */
+    .composer {
+      background: white;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      border: 1px solid rgba(99, 102, 241, 0.12);
+    }
+
+    .composer input[type="text"],
+    .composer textarea,
+    .composer select {
+      width: 100%;
+      font-family: inherit;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .composer input[type="text"]:focus,
+    .composer textarea:focus,
+    .composer select:focus {
+      border-color: #6366f1;
+    }
+
+    .composer-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .composer textarea {
+      min-height: 90px;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    .composer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .composer select {
+      width: auto;
+      background: #f8fafc;
+      font-weight: 500;
+    }
+
+    /* Colour Swatches */
+    .swatches {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .swatch:hover { transform: scale(1.15); }
+    .swatch.active {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 2px white, 0 0 0 4px #4f46e5;
+    }
+
+    .meta-counter {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .btn-save {
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      color: white;
+      padding: 10px 20px;
+      font-size: 0.92rem;
+    }
+
+    .btn-save:hover { opacity: 0.92; }
+
+    /* Search & Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: white;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .search-box:focus { border-color: #6366f1; }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: white;
+      color: #475569;
+      font-size: 0.82rem;
+      border: 1px solid #e2e8f0;
+    }
+
+    .filter-pill.active {
+      background: #4f46e5;
+      color: white;
+      border-color: #4f46e5;
+    }
+
+    /* Notes Grid */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    /* Pastel Note Themes */
+    .color-white  { background: #ffffff; border-color: #e2e8f0; }
+    .color-yellow { background: #fef9c3; border-color: #fde047; }
+    .color-mint   { background: #dcfce7; border-color: #86efac; }
+    .color-sky    { background: #e0f2fe; border-color: #7dd3fc; }
+    .color-violet { background: #f3e8ff; border-color: #d8b4fe; }
+    .color-rose   { background: #ffe4e6; border-color: #fda4af; }
+
+    .note-card {
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1.5px solid;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s;
+    }
+
+    .note-card:hover { transform: translateY(-2px); }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-Personal { background: #e0e7ff; color: #3730a3; }
+    .badge-Study    { background: #dcfce7; color: #166534; }
+    .badge-Work     { background: #fef3c7; color: #92400e; }
+    .badge-Ideas    { background: #f3e8ff; color: #6b21a8; }
+    .badge-Urgent   { background: #fee2e2; color: #991b1b; }
+
+    .pin-btn {
+      background: rgba(255, 255, 255, 0.65);
+      padding: 4px 8px;
+      font-size: 0.85rem;
+      border-radius: 8px;
+      color: #64748b;
+    }
+
+    .pin-btn.pinned {
+      background: #4f46e5;
+      color: white;
+    }
+
+    .note-title {
+      margin: 4px 0 6px;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .note-body {
+      white-space: pre-wrap;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: #334155;
+      word-break: break-word;
+    }
+
+    .card-footer {
+      border-top: 1px solid rgba(0, 0, 0, 0.07);
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .note-meta {
+      font-size: 0.74rem;
+      color: #475569;
+      line-height: 1.4;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .btn-edit   { background: rgba(255, 255, 255, 0.85); color: #1e293b; }
+    .btn-delete { background: #fee2e2; color: #b91c1c; }
+    .btn-confirm { background: #4f46e5; color: white; }
+
+    .edit-field {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <h1>Quick Notes</h1>
+        <p>Capture ideas, colour-code them, and pin what matters.</p>
+      </div>
+      <div class="stats">
+        <div class="stat-pill" id="total-count">0 Notes</div>
+        <div class="stat-pill" id="pinned-count">0 Pinned</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Note Composer -->
+    <form class="composer" id="note-form">
+      <input type="text" id="note-title" class="composer-title" placeholder="Note title (optional)" />
+      <textarea id="note-input" placeholder="Write your note here..." required></textarea>
+
+      <div class="composer-controls">
+        <div class="control-group">
+          <select id="note-category">
+            <option value="Personal">Personal</option>
+            <option value="Study">Study</option>
+            <option value="Work">Work</option>
+            <option value="Ideas">Ideas</option>
+            <option value="Urgent">Urgent</option>
+          </select>
+
+          <div class="swatches" id="composer-swatches" title="Pick note colour">
+            <span class="swatch color-white active" data-color="white"></span>
+            <span class="swatch color-yellow" data-color="yellow"></span>
+            <span class="swatch color-mint" data-color="mint"></span>
+            <span class="swatch color-sky" data-color="sky"></span>
+            <span class="swatch color-violet" data-color="violet"></span>
+            <span class="swatch color-rose" data-color="rose"></span>
+          </div>
+
+          <span class="meta-counter" id="live-counter">0 words · 0 chars</span>
+        </div>
+
+        <button type="submit" class="btn-save">+ Save Note</button>
+      </div>
+    </form>
+
+    <!-- Search & Category Filter -->
+    <div class="toolbar">
+      <input type="text" id="search-input" class="search-box" placeholder="Search by title or text..." />
+      <div class="filter-pills" id="filter-pills">
+        <button class="filter-pill active" data-cat="All">All</button>
+        <button class="filter-pill" data-cat="Personal">Personal</button>
+        <button class="filter-pill" data-cat="Study">Study</button>
+        <button class="filter-pill" data-cat="Work">Work</button>
+        <button class="filter-pill" data-cat="Ideas">Ideas</button>
+        <button class="filter-pill" data-cat="Urgent">Urgent</button>
+      </div>
+    </div>
+
+    <!-- Notes Grid -->
+    <div class="notes-grid" id="notes-list"></div>
+  </main>
+
+  <script>
+    const form = document.getElementById("note-form");
+    const titleInput = document.getElementById("note-title");
+    const contentInput = document.getElementById("note-input");
+    const categoryInput = document.getElementById("note-category");
+    const liveCounter = document.getElementById("live-counter");
+    const searchInput = document.getElementById("search-input");
+    const notesList = document.getElementById("notes-list");
+    const totalCountEl = document.getElementById("total-count");
+    const pinnedCountEl = document.getElementById("pinned-count");
+
+    let allNotes = [];
+    let selectedColor = "white";
+    let activeCategory = "All";
+
+    // Colour picker logic
+    document.querySelectorAll("#composer-swatches .swatch").forEach(swatch => {
+      swatch.addEventListener("click", () => {
+        document.querySelectorAll("#composer-swatches .swatch").forEach(s => s.classList.remove("active"));
+        swatch.classList.add("active");
+        selectedColor = swatch.dataset.color;
+      });
+    });
+
+    // Live word & character count
+    contentInput.addEventListener("input", () => {
+      const text = contentInput.value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      liveCounter.textContent = `${words} words · ${contentInput.value.length} chars`;
+    });
+
+    // Category filter pills
+    document.querySelectorAll("#filter-pills .filter-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll("#filter-pills .filter-pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        activeCategory = pill.dataset.cat;
+        renderNotes();
+      });
+    });
+
+    searchInput.addEventListener("input", renderNotes);
+
+    function formatIST(utcString) {
+      if (!utcString) return "";
+      const date = new Date(utcString.replace(" ", "T") + "Z");
+      return date.toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+      });
+    }
+
+    function wordCount(str) {
+      const t = (str || "").trim();
+      return t ? t.split(/\s+/).length : 0;
+    }
+
+    function updateStats() {
+      totalCountEl.textContent = `${allNotes.length} ${allNotes.length === 1 ? "Note" : "Notes"}`;
+      const pinned = allNotes.filter(n => n.pinned).length;
+      pinnedCountEl.textContent = `${pinned} Pinned`;
+    }
+
+    function createNoteCard(note) {
+      const card = document.createElement("div");
+      card.className = `note-card color-${note.color || "white"}`;
+
+      const top = document.createElement("div");
+      top.className = "card-top";
+
+      const badge = document.createElement("span");
+      const cat = note.category || "Personal";
+      badge.className = `badge badge-${cat}`;
+      badge.textContent = cat;
+
+      const pinBtn = document.createElement("button");
+      pinBtn.className = `pin-btn ${note.pinned ? "pinned" : ""}`;
+      pinBtn.textContent = note.pinned ? "Pinned" : "Pin";
+      pinBtn.addEventListener("click", async () => {
+        const res = await fetch(`/api/notes/${note.id}/pin`, { method: "PATCH" });
+        if (res.ok) await loadNotes();
+      });
+
+      top.append(badge, pinBtn);
+
+      const contentWrap = document.createElement("div");
+      if (note.title) {
+        const h3 = document.createElement("h3");
+        h3.className = "note-title";
+        h3.textContent = note.title;
+        contentWrap.appendChild(h3);
+      }
+
+      const body = document.createElement("div");
+      body.className = "note-body";
+      body.textContent = note.content;
+      contentWrap.appendChild(body);
+
+      const footer = document.createElement("div");
+      footer.className = "card-footer";
+
+      const meta = document.createElement("div");
+      meta.className = "note-meta";
+      const timeLabel = note.updated_at
+        ? `Edited ${formatIST(note.updated_at)}`
+        : formatIST(note.created_at);
+      meta.textContent = `${timeLabel} · ${wordCount(note.content)}w`;
+
+      const actions = document.createElement("div");
+      actions.className = "card-actions";
+
+      const editBtn = document.createElement("button");
+      editBtn.className = "btn-sm btn-edit";
+      editBtn.textContent = "Edit";
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.className = "btn-sm btn-delete";
+      deleteBtn.textContent = "Delete";
+
+      deleteBtn.addEventListener("click", async () => {
+        const res = await fetch(`/api/notes/${note.id}`, { method: "DELETE" });
+        if (res.ok) {
+          allNotes = allNotes.filter(n => n.id !== note.id);
+          updateStats();
+          renderNotes();
+        }
+      });
+
+      // Inline editor
+      editBtn.addEventListener("click", () => {
+        const editWrap = document.createElement("div");
+
+        const editTitle = document.createElement("input");
+        editTitle.className = "edit-field";
+        editTitle.value = note.title || "";
+        editTitle.placeholder = "Title";
+
+        const editBody = document.createElement("textarea");
+        editBody.className = "edit-field";
+        editBody.rows = 4;
+        editBody.value = note.content;
+
+        const editCat = document.createElement("select");
+        editCat.className = "edit-field";
+        ["Personal", "Study", "Work", "Ideas", "Urgent"].forEach(c => {
+          const opt = document.createElement("option");
+          opt.value = c;
+          opt.textContent = c;
+          if (c === cat) opt.selected = true;
+          editCat.appendChild(opt);
+        });
+
+        editWrap.append(editTitle, editBody, editCat);
+
+        const saveBtn = document.createElement("button");
+        saveBtn.className = "btn-sm btn-confirm";
+        saveBtn.textContent = "Save";
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.className = "btn-sm btn-edit";
+        cancelBtn.textContent = "Cancel";
+
+        cancelBtn.addEventListener("click", renderNotes);
+
+        saveBtn.addEventListener("click", async () => {
+          const updatedContent = editBody.value.trim();
+          if (!updatedContent) return;
+
+          const res = await fetch(`/api/notes/${note.id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: editTitle.value.trim(),
+              content: updatedContent,
+              category: editCat.value,
+              color: note.color || "white"
+            })
+          });
+
+          if (res.ok) await loadNotes();
+        });
+
+        card.replaceChild(editWrap, contentWrap);
+        actions.replaceChildren(saveBtn, cancelBtn);
+        editBody.focus();
+      });
+
+      actions.append(editBtn, deleteBtn);
+      footer.append(meta, actions);
+      card.append(top, contentWrap, footer);
+      return card;
+    }
+
+    function renderNotes() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = allNotes.filter(n => {
+        const matchesCat = activeCategory === "All" || (n.category || "Personal") === activeCategory;
+        const matchesQuery =
+          !q ||
+          (n.title || "").toLowerCase().includes(q) ||
+          n.content.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+
+      notesList.innerHTML = "";
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = allNotes.length === 0
+          ? "No notes yet. Write your first colourful note above!"
+          : "No notes match your search or filter.";
+        notesList.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(note => notesList.appendChild(createNoteCard(note)));
+    }
+
+    async function loadNotes() {
+      const res = await fetch("/api/notes");
+      allNotes = await res.json();
+      updateStats();
+      renderNotes();
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const content = contentInput.value.trim();
+      if (!content) return;
+
+      const res = await fetch("/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: titleInput.value.trim(),
+          content,
+          category: categoryInput.value,
+          color: selectedColor
+        })
+      });
+
+      if (res.ok) {
+        titleInput.value = "";
+        contentInput.value = "";
+        liveCounter.textContent = "0 words · 0 chars";
+        await loadNotes();
+      }
+    });
+
+    loadNotes();
+  </script>
+</body>
+</html>
