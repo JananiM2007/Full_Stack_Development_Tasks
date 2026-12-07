@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quote Generator with History</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #ecfeff, #eef2ff 50%, #fdf4ff 100%);
+      min-height: 100vh;
+      color: #0f172a;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, #0f766e 0%, #2563eb 55%, #7c3aed 100%);
+      color: white;
+      padding: 32px 20px 76px;
+    }
+
+    .hero-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 6px 0 0;
+      opacity: 0.9;
+      font-size: 0.95rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: -50px auto 52px;
+      padding: 0 16px;
+    }
+
+    /* Spotlight Quote Card */
+    .spotlight {
+      background: white;
+      border-radius: 20px;
+      padding: 30px 28px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.1);
+      border: 1px solid rgba(37, 99, 235, 0.12);
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .spotlight::before {
+      content: "“";
+      position: absolute;
+      top: -18px;
+      left: 18px;
+      font-size: 7rem;
+      line-height: 1;
+      color: rgba(99, 102, 241, 0.1);
+      font-family: Georgia, serif;
+      pointer-events: none;
+    }
+
+    .quote-text {
+      font-size: 1.4rem;
+      line-height: 1.55;
+      font-weight: 600;
+      color: #1e293b;
+      margin: 0 0 14px;
+      position: relative;
+    }
+
+    .quote-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .quote-author {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #4f46e5;
+    }
+
+    .source-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .spotlight-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      border-radius: 11px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0d9488, #2563eb);
+      color: white;
+      padding: 12px 22px;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) { opacity: 0.93; }
+
+    .btn-ghost {
+      background: #f1f5f9;
+      color: #334155;
+      padding: 11px 16px;
+      font-size: 0.88rem;
+    }
+
+    .btn-ghost:hover { background: #e2e8f0; }
+
+    .error-banner {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    /* History Section */
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .history-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-input {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: white;
+      font-size: 0.86rem;
+      outline: none;
+      min-width: 200px;
+    }
+
+    .search-input:focus { border-color: #2563eb; }
+
+    .filter-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: white;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      font-size: 0.82rem;
+    }
+
+    .filter-btn.active {
+      background: #2563eb;
+      color: white;
+      border-color: #2563eb;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-card {
+      background: white;
+      border-radius: 14px;
+      padding: 16px 18px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .history-card.fav {
+      border-color: #f59e0b;
+      background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%);
+    }
+
+    .history-content { flex: 1; }
+
+    .history-quote {
+      margin: 0 0 8px;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: #1e293b;
+    }
+
+    .history-meta {
+      font-size: 0.78rem;
+      color: #64748b;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .history-author {
+      font-weight: 700;
+      color: #0f766e;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .btn-fav {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    .btn-fav.active {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .btn-del {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 14px;
+      color: #64748b;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 600px) {
+      .history-card { flex-direction: column; }
+      .quote-text { font-size: 1.18rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <h1>Quote Generator</h1>
+        <p>Fetch live quotes via external APIs — every quote is saved to SQLite history.</p>
+      </div>
+      <div class="stats">
+        <div class="stat-pill" id="total-pill">0 Saved</div>
+        <div class="stat-pill" id="fav-pill">0 Favourites</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Spotlight Quote -->
+    <section class="spotlight">
+      <p class="quote-text" id="current-quote">Click "Generate New Quote" to fetch a random quote from the external API.</p>
+      <div class="quote-meta">
+        <span class="quote-author" id="current-author"></span>
+        <span class="source-badge" id="current-source" style="display: none;"></span>
+      </div>
+      <div class="spotlight-actions">
+        <button class="btn-primary" id="generate-btn">Generate New Quote</button>
+        <button class="btn-ghost" id="copy-btn" style="display: none;">Copy Quote</button>
+      </div>
+      <div class="error-banner" id="error-banner"></div>
+    </section>
+
+    <!-- History Toolbar & List -->
+    <section>
+      <div class="history-header">
+        <h2>Recently Viewed History</h2>
+        <div class="toolbar">
+          <input type="text" id="search-input" class="search-input" placeholder="Search quotes or authors..." />
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="fav">Favourites</button>
+        </div>
+      </div>
+
+      <div class="history-list" id="history-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const generateBtn = document.getElementById("generate-btn");
+    const copyBtn = document.getElementById("copy-btn");
+    const currentQuoteEl = document.getElementById("current-quote");
+    const currentAuthorEl = document.getElementById("current-author");
+    const currentSourceEl = document.getElementById("current-source");
+    const errorBanner = document.getElementById("error-banner");
+    const historyList = document.getElementById("history-list");
+    const searchInput = document.getElementById("search-input");
+    const totalPill = document.getElementById("total-pill");
+    const favPill = document.getElementById("fav-pill");
+
+    let history = [];
+    let currentQuote = null;
+    let activeFilter = "all";
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderHistory();
+      });
+    });
+
+    searchInput.addEventListener("input", renderHistory);
+
+    function formatIST(utcString) {
+      if (!utcString) return "";
+      const date = new Date(utcString.replace(" ", "T") + "Z");
+      return date.toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+      });
+    }
+
+    function showSpotlight(item) {
+      currentQuote = item;
+      currentQuoteEl.textContent = `"${item.quote}"`; currentAuthorEl.textContent = `— ${item.author}`;
+      currentSourceEl.textContent = item.source || "External API";
+      currentSourceEl.style.display = "inline-block";
+      copyBtn.style.display = "inline-block";
+    }
+
+    copyBtn.addEventListener("click", async () => {
+      if (!currentQuote) return;
+      await navigator.clipboard.writeText(`"${currentQuote.quote}" — ${currentQuote.author}`);
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => { copyBtn.textContent = "Copy Quote"; }, 1400);
+    });
+
+    function updateStats() {
+      totalPill.textContent = `${history.length} Saved`; const favs = history.filter(q => q.favorited).length; favPill.textContent = `${favs} ${favs === 1 ? "Favourite" : "Favourites"}`; }  function renderHistory() { const q = searchInput.value.trim().toLowerCase(); const filtered = history.filter(item => { const matchesFav = activeFilter === "all" || item.favorited; const matchesQuery = !q || item.quote.toLowerCase().includes(q) || item.author.toLowerCase().includes(q); return matchesFav && matchesQuery; });  historyList.innerHTML = "";  if (filtered.length === 0) { const empty = document.createElement("div"); empty.className = "empty-state"; empty.textContent = history.length === 0 ? "No quotes in history yet. Generate your first quote above!" : "No saved quotes match your filter."; historyList.appendChild(empty); return; }  filtered.forEach(item => { const card = document.createElement("div"); card.className = `history-card ${item.favorited ? "fav" : ""}`;
+
+        const content = document.createElement("div");
+        content.className = "history-content";
+
+        const quoteP = document.createElement("p");
+        quoteP.className = "history-quote";
+        quoteP.textContent = `"${item.quote}"`;  const meta = document.createElement("div"); meta.className = "history-meta";  const authorSpan = document.createElement("span"); authorSpan.className = "history-author"; authorSpan.textContent = `— ${item.author}`;
+
+        const sourceSpan = document.createElement("span");
+        sourceSpan.textContent = item.source;
+
+        const timeSpan = document.createElement("span");
+        timeSpan.textContent = formatIST(item.created_at);
+
+        meta.append(authorSpan, sourceSpan, timeSpan);
+        content.append(quoteP, meta);
+
+        const actions = document.createElement("div");
+        actions.className = "history-actions";
+
+        const favBtn = document.createElement("button");
+        favBtn.className = `btn-sm btn-fav ${item.favorited ? "active" : ""}`;
+        favBtn.textContent = item.favorited ? "★ Saved" : "☆ Fav";
+        favBtn.addEventListener("click", async () => {
+          const res = await fetch(`/api/quotes/${item.id}/favorite`, { method: "PATCH" }); if (res.ok) { const updated = await res.json(); const idx = history.findIndex(h => h.id === updated.id); if (idx !== -1) history[idx] = updated; updateStats(); renderHistory(); } });  const delBtn = document.createElement("button"); delBtn.className = "btn-sm btn-del"; delBtn.textContent = "Delete"; delBtn.addEventListener("click", async () => { const res = await fetch(`/api/quotes/${item.id}`, { method: "DELETE" });
+          if (res.ok) {
+            history = history.filter(h => h.id !== item.id);
+            updateStats();
+            renderHistory();
+          }
+        });
+
+        actions.append(favBtn, delBtn);
+        card.append(content, actions);
+        historyList.appendChild(card);
+      });
+    }
+
+    async function loadHistory() {
+      const res = await fetch("/api/quotes/history");
+      if (res.ok) {
+        history = await res.json();
+        updateStats();
+        renderHistory();
+        if (history.length > 0 && !currentQuote) {
+          showSpotlight(history[0]);
+        }
+      }
+    }
+
+    generateBtn.addEventListener("click", async () => {
+      errorBanner.style.display = "none";
+      generateBtn.disabled = true;
+      generateBtn.textContent = "Fetching from API...";
+
+      try {
+        const res = await fetch("/api/quotes/new", { method: "POST" });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorBanner.textContent = data.error || "Failed to fetch quote.";
+          errorBanner.style.display = "block";
+        } else {
+          showSpotlight(data);
+          history.unshift(data);
+          updateStats();
+          renderHistory();
+        }
+      } catch (err) {
+        errorBanner.textContent = "Server error. Make sure Flask is running.";
+        errorBanner.style.display = "block";
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = "Generate New Quote";
+      }
+    });
+
+    loadHistory();
+  </script>
+</body>
+</html>
